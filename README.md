@@ -52,6 +52,12 @@ O botão de chat no canto da tela abre um assistente que explica qualquer parte 
 
 Os cadastros de eleitores, publicações e demais dados digitados ficam **somente no navegador** de quem usa (`localStorage`). Nada é enviado a servidor. O repositório contém apenas dados públicos do TSE e do IBGE.
 
+## App no celular
+
+- **Android**: app próprio (pasta `app/`), gerado automaticamente pelo GitHub Actions e publicado em Releases como `Santinho.apk`.
+- **iPhone**: no Safari, **Compartilhar > Adicionar à Tela de Início** (app instalável, com ícone e tela cheia).
+- Os dois abrem sempre a versão publicada, então toda atualização do site chega no app sem reinstalar. Detalhes em [`app/README.md`](app/README.md).
+
 ## Como rodar
 
 Abra `index.html` no navegador. Para publicar: **Settings > Pages > Deploy from a branch > main / (root)**.
