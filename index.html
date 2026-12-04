@@ -117,6 +117,86 @@ select{width:100%;background:#0b1517;border:1px solid var(--bd);border-radius:9p
 .note{border:1px solid var(--bd);background:#0e1b1d;border-radius:10px;padding:10px;font-size:12px;color:var(--mu);margin:8px 0}
 @media(max-width:600px){.rk.db{grid-template-columns:1fr 92px 64px}.rk.db>span:nth-child(3){display:none}.rk.db{grid-template-columns:1fr 92px 74px}.rk{grid-template-columns:22px 1fr 40px 40px 40px;gap:6px}}
 @media(max-width:600px){.g4{grid-template-columns:1fr 1fr}.kp{padding:12px}.kp .big{font-size:21px}.kp .sm{font-size:11px}.ph h1{font-size:26px}}@media(max-width:420px){.tb small{display:none}}
+/* ===== Tema visual (referência de design) — apenas aparência ===== */
+:root{--bg:#0d1115;--sf:#171d20;--sf2:#112421;--bd:#262d31;--tx:#f3f6f6;--mu:#8c999d;--ac:#31e5b7;--ac2:#0b3a30}
+body{background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.card h3,.pc h4{letter-spacing:-.4px}
+.mono{letter-spacing:1.8px}
+/* barra lateral */
+.sb{width:226px;background:#080c0e;border-right:1px solid #1b2125;padding:0 11px 14px}
+.sh{height:62px;margin:0 -11px 14px;padding-left:22px;font-size:14px;border-bottom:1px solid #1b2125}
+.sb nav{gap:2px}
+.sb nav button{font:500 14px Manrope,system-ui,sans-serif;padding:11px 12px;white-space:nowrap;border-radius:12px;color:#aab6b9}
+.sb nav button:hover{background:#11181b;color:var(--tx)}
+.sb nav button.on{background:linear-gradient(135deg,#0a3a2e,#0a2a24);border-color:rgba(49,229,183,.35);color:var(--ac);box-shadow:inset 0 0 0 1px rgba(49,229,183,.06)}
+.ref{color:#5f6c70;margin:22px 12px 10px;border-top:1px solid #1b2125;padding-top:18px;margin-left:-11px;margin-right:-11px;padding-left:22px}
+.sbf{border-color:#232a2e;background:#0f1417;border-radius:14px;padding:11px 12px;font-weight:600}
+.lgo{background:#0b3a30;color:var(--ac)}
+/* barra superior */
+.tb{height:62px;padding:0 32px;background:var(--bg);border-bottom:1px solid #1b2125}
+.tb b{font-size:14px;font-weight:700}.tb small{font-size:8px;letter-spacing:2px}
+.tb .lgo{background:none;width:32px;height:32px}.tb .lgo svg{width:24px;height:24px}
+.tu .btn{border-radius:999px}
+/* botões */
+.btn{border-radius:999px;padding:9px 16px;border-color:var(--ac);background:var(--ac);color:#03241b;font-weight:700;transition:filter .15s,background .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.n{border-color:#2c3438;background:#13191c;color:var(--tx);font-weight:600}
+.btn.n:hover{background:#192124}
+.btn.d{background:#2a1414;border-color:#5a2a2a;color:#ffb4a8}
+.btn.cv,.head .act .btn:not(.n){background:rgba(8,50,40,.88);border-color:rgba(49,229,183,.55);color:var(--ac);font-weight:600}
+.head .act .btn.n{background:transparent}
+/* capa e cabeçalho do perfil */
+.cover{height:clamp(150px,20vw,270px)}
+.cover::after{background:linear-gradient(rgba(13,17,21,.05) 30%,rgba(13,17,21,.92))}
+.cover .mono{font-weight:700;letter-spacing:2.4px;bottom:auto;top:58%}
+.head{align-items:center;padding:4px 0 26px;gap:20px}
+.av{width:116px;height:116px;border:4px solid var(--bg);box-shadow:0 0 0 2px #2b3337;margin-top:-30px;font-size:40px}
+.av b{width:26px;height:26px;border-radius:50%;right:-2px;bottom:2px;border:3px solid var(--bg)}
+.id h1{font-size:clamp(32px,4.4vw,46px);font-weight:700;letter-spacing:-1.8px;line-height:1.05;margin:4px 0 6px}
+.id .mono{font-weight:700}
+.act{align-self:flex-end}
+/* abas */
+.tabs{gap:40px;padding:0 18px;border-bottom:1px solid #1f262a}
+.tabs button{font:600 14px Manrope,sans-serif;padding:18px 0;color:#9aa7aa;border-bottom-width:2px}
+.tabs button:hover{color:var(--tx)}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+.grid{grid-template-columns:270px minmax(0,1fr);gap:20px;padding:30px 0 70px}
+.wrap{max-width:1140px;padding:0 30px}
+/* cartões */
+.card{background:linear-gradient(180deg,#181e21,#151a1d);border:1px solid #262c30;border-radius:14px;padding:18px}
+.card h3{font-size:19px;font-weight:700;margin:8px 0 8px}
+.card .mono.mu,.kv span{color:#7f8b8f}
+.hl,.card.hl{background:linear-gradient(160deg,#10302a,#0f1c1c 70%);border-color:rgba(49,229,183,.45)}
+.pub,.pc{background:linear-gradient(160deg,#10302a,#141c1e 75%);border-color:rgba(49,229,183,.3)}
+.camp{border-left:1px solid rgba(255,196,77,.4);border-color:rgba(255,196,77,.35);background:linear-gradient(180deg,#1c1d18,#161a1b)}
+/* KPIs com números grandes */
+.card .big:not(.btn){font-size:clamp(38px,4.2vw,56px);font-weight:700;letter-spacing:-2px;line-height:1.05;margin:20px 0 14px}
+.card.hl .big:not(.btn){color:var(--ac)}
+.kp{min-height:178px;display:flex;flex-direction:column}
+.kp .sm{margin-top:auto;font-size:12.5px}
+.st b,.st3 b{font-size:26px;letter-spacing:-.5px}
+/* cabeçalho das páginas (hero) */
+.card.ph{position:relative;overflow:hidden;padding:30px 28px;background:linear-gradient(rgba(49,229,183,.045) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(49,229,183,.045) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(circle at 85% 20%,rgba(49,229,183,.13),transparent 55%),linear-gradient(160deg,#122522,#131a1c 70%);border-color:#24403a}
+.ph h1{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-1.8px;line-height:1.05;margin:10px 0 10px}
+.ph .mono{font-weight:700}
+.pg{padding-top:24px;padding-left:30px;padding-right:30px}
+/* formulários */
+textarea,input,select{background:#0d1316;border-color:#283035;border-radius:10px;transition:border-color .15s}
+textarea:focus,input:focus,select:focus{outline:none;border-color:rgba(49,229,183,.6)}
+.tag{border-radius:999px}
+/* mapa */
+.mp canvas,.bm canvas{background:linear-gradient(rgba(49,229,183,.04) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(49,229,183,.04) 1px,transparent 1px) 0 0/32px 32px,#0b1014;border-color:#232a2e;border-radius:14px}
+.mc .btn{background:#13191c;border-color:#2c3438;color:var(--tx)}
+/* assistente */
+.cbb{width:52px;height:52px;background:#0b3a30;color:#e9fff8;border:1px solid rgba(49,229,183,.6);box-shadow:0 0 0 4px rgba(49,229,183,.08),0 10px 30px rgba(0,0,0,.45)}
+.cbp{background:#151b1e;border-color:#262c30}
+/* login */
+#auth{background-color:var(--bg)}
+.ak{background:linear-gradient(180deg,#181e21,#151a1d);border-color:#262c30}
+.btn.big{border-radius:12px}
+@media(max-width:820px){.tb{padding:0 14px}.pg{padding-left:12px;padding-right:12px}.wrap{padding:0 14px}.grid{grid-template-columns:1fr}.tabs{gap:24px;padding:0 4px}.sb,.sb.min{width:248px}}
+@media(max-width:600px){.card .big:not(.btn){font-size:34px;margin:10px 0 8px}.kp{min-height:0}.kp .big{font-size:30px}.av{width:88px;height:88px}.id h1{font-size:30px}.ph h1{font-size:30px}}
+.cover[data-adj]{cursor:grab;touch-action:none;user-select:none}.cover.drg{cursor:grabbing}.cover[data-adj]::before{content:"↕ Arraste para ajustar";position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:2;font:600 12px Manrope,sans-serif;color:#e9fff8;background:rgba(8,14,16,.72);border:1px solid rgba(49,229,183,.35);border-radius:999px;padding:5px 12px;opacity:0;transition:opacity .2s;pointer-events:none}.cover[data-adj]:hover::before,.cover.drg::before{opacity:1}
 </style></head><body>
 <div class='shell'><aside id='sb'></aside><div class='mn'><div class='tb'><button class='hb' onclick='tg()' aria-label='Menu'>☰</button><div class='lgo' id='tl'></div><div><b>Santinho Eletrônico.</b><small>Rede de comunicação cívica</small></div><div class='tu' id='tu'></div></div><div id='app'></div></div></div>
 <dialog id="dlg"><h3 style="margin:0 0 12px;font-weight:500">Editar perfil</h3>
@@ -135,7 +215,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("N�
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=i=>document.getElementById(i);
 function toast(m){const t=$("t");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
-function up(el,max,key){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/i.width),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);S.p[key]=c.toDataURL("image/jpeg",.82);save();render()};i.src=r.result};r.readAsDataURL(f);el.value=""}
+function up(el,max,key){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/i.width),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);S.p[key]=c.toDataURL("image/jpeg",.82);if(key=="capa")delete S.p.capaY;save();render()};i.src=r.result};r.readAsDataURL(f);el.value=""}
 const ini=()=>esc((S.p.nome||"?").trim()[0]||"?").toUpperCase();
 const bg=u=>u?`style="background-image:url('${u}')"`:"";
 function postCard(x){return `<div class="card ${x.camp?"camp":""}"><div class="row"><div class="pa" ${bg(S.p.foto)}>${S.p.foto?"":ini()}</div><div><b>${esc(S.p.nome)}</b>${x.camp?'<span class="tag">Campanha</span>':""}<div class="mu" style="font-size:12px">${new Date(x.t).toLocaleString("pt-BR")}</div></div></div><p style="margin:10px 0;white-space:pre-wrap">${esc(x.txt)}</p><div class="row"><button class="btn n s" onclick="edita('${x.id}')">Editar</button><button class="btn n s" onclick="apaga('${x.id}')">Excluir</button></div></div>`}
@@ -143,7 +223,7 @@ function pubTab(){return `<div class="card pub"><div><b>Central de publicação<
 ${comp?`<div class="card"><textarea id="px" placeholder="O que você quer comunicar?"></textarea><label class="chk"><input type="checkbox" id="pk"> Post de campanha (destaque)</label><button class="btn" onclick="publica()">Publicar</button></div>`:""}
 <div class="card"><div class="row"><div class="pa" ${bg(S.p.foto)}>${S.p.foto?"":ini()}</div><div><b>${esc(S.p.nome)}</b><div class="mu" style="font-size:12px">Canal oficial de comunicação da campanha.</div></div></div></div>${S.posts.map(postCard).join("")}`}
 function render(){sb();if(pg!='home'){$('app').innerHTML=PG[pg]();if(pg=='grid'){drawBR();drawMap()}return}const p=S.p,T=[["pub","Publicações"],["cortes","Cortes"],["cabos","Cabos eleitorais"],["eleit","Eleitores"]];
-$("app").innerHTML=`<div class="cover" ${bg(p.capa)}><span class="mono">Perfil individual · Comunicação · Mobilização</span><button class="btn cv" onclick="$('fc').click()">📷 Alterar capa</button></div>
+$("app").innerHTML=`<div class="cover" ${p.capa?`style="background-image:url('${p.capa}');background-position:center ${capaPos(p)}%" data-adj title="Arraste para cima ou para baixo para ajustar a capa"`:""}><span class="mono">Perfil individual · Comunicação · Mobilização</span><button class="btn cv" onclick="$('fc').click()">📷 Alterar capa</button></div>
 <div class="wrap"><div class="head"><div class="av" ${bg(p.foto)} title="Alterar foto" onclick="$('ff').click()">${p.foto?"":ini()}<b>✓</b></div>
 <div class="id"><span class="mono">${AUTH&&AUTH.id=="demo"?"Perfil de demonstração":"Perfil"}</span><h1>${esc(p.nome)}</h1><div class="mu">@${esc(p.user)}${p.cargo?" · "+esc(p.cargo):""}${p.terr?" · "+esc(p.terr):""}</div><div class="ok">${AUTH&&AUTH.id=="demo"?"Personagem fictício · dados de exemplo":""}</div></div>
 <div class="act"><button class="btn" onclick="abreEdit()">✎ Editar perfil</button><button class="btn n" onclick="logout()">⎋ Sair</button></div></div>
@@ -224,9 +304,10 @@ function fitTo(b,pad){const c=$('cv'),d=devicePixelRatio||1,W=c.width/d,H=c.heig
 function fit(){const b=(ST[S.sel]||{}).bb||[-74,-34,-34,6];MV={u:S.sel,cl:Math.cos((b[1]+b[3])/2*Math.PI/180),sel:-1,ms:-1};const c=$('cv'),d=devicePixelRatio||1,W=c.width/d,H=c.height/d;MV.k0=Math.min((W-40)/((b[2]-b[0])*MV.cl),(H-40)/(b[3]-b[1]));MV.kz=1;fitTo(b,40);MV.k0=MV.k0}
 function paint(){const c=$('cv');if(!c)return;const g=c.getContext('2d'),d=devicePixelRatio||1,W=c.width/d,H=c.height/d,m=MV,pd=m.k0*m.kz,Ms=MUN[S.sel]||[];g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
 const X=lo=>lo*m.cl*pd+m.ox,Y=la=>-la*pd+m.oy;const path=R=>{g.beginPath();R.forEach(r=>{for(let i=0;i<r.length;i+=2)i?g.lineTo(X(r[i]),Y(r[i+1])):g.moveTo(X(r[i]),Y(r[i+1]));g.closePath()})};
-g.lineWidth=.8;g.strokeStyle='rgba(53,216,182,.32)';
-Ms.forEach((q,i)=>{const x0=X(q.bb[0]),x1=X(q.bb[2]),y0=Y(q.bb[3]),y1=Y(q.bb[1]);if(x1<0||x0>W||y1<0||y0>H)return;path(q.r);if(i==m.ms){g.fillStyle='rgba(53,216,182,.20)';g.fill('evenodd');g.lineWidth=2;g.strokeStyle='#35d8b6'}else{g.lineWidth=.8;g.strokeStyle='rgba(53,216,182,.32)'}g.stroke()});
-if(ST[S.sel]){path(ST[S.sel].r);g.fillStyle='rgba(53,216,182,.04)';g.fill('evenodd');g.lineWidth=2;g.strokeStyle='rgba(53,216,182,.95)';g.stroke()}
+if(ST[S.sel]){path(ST[S.sel].r);g.fillStyle='#1f5447';g.fill('evenodd')}
+g.lineWidth=.8;g.strokeStyle='rgba(120,226,196,.42)';
+Ms.forEach((q,i)=>{const x0=X(q.bb[0]),x1=X(q.bb[2]),y0=Y(q.bb[3]),y1=Y(q.bb[1]);if(x1<0||x0>W||y1<0||y0>H)return;path(q.r);if(i==m.ms){g.fillStyle='rgba(78,214,174,.55)';g.fill('evenodd');g.lineWidth=2;g.strokeStyle='#5ff0c9'}else{g.lineWidth=.8;g.strokeStyle='rgba(120,226,196,.42)'}g.stroke()});
+if(ST[S.sel]){path(ST[S.sel].r);g.lineWidth=2;g.strokeStyle='rgba(95,240,201,.9)';g.stroke()}
 const r=Math.max(1.8,Math.min(5,1.2+Math.log2(m.kz+1)));g.fillStyle='rgba(255,255,255,.85)';g.beginPath();
 for(const p of PT){const x=X(p[1]),y=Y(p[0]);if(x>-6&&x<W+6&&y>-6&&y<H+6){g.moveTo(x+r,y);g.arc(x,y,r,0,6.283)}}g.fill();
 g.font='600 11px Manrope,sans-serif';g.textAlign='center';g.fillStyle='#d9f5ee';g.strokeStyle='rgba(5,12,11,.85)';g.lineWidth=3;
@@ -253,7 +334,7 @@ function drawBR(){const c=$('bm');if(!c)return;const w=c.clientWidth,h=Math.roun
 const cl=Math.cos(-15*Math.PI/180),k=Math.min((w-16)/(40*cl),(h-16)/40),ox=w/2-(-54*cl)*k,oy=h/2+(-14)*k;BRP={cl,k,ox,oy};
 const mx=Math.max(1,...UF.map(u=>S.eleit.filter(v=>v.uf==u).length));g.font='700 11px Manrope,sans-serif';g.textAlign='center';
 UF.forEach(u=>{const E=ST[u];if(!E)return;const n=S.eleit.filter(v=>v.uf==u).length;g.beginPath();E.r.forEach(r=>{for(let i=0;i<r.length;i+=2)i?g.lineTo(r[i]*cl*k+ox,-r[i+1]*k+oy):g.moveTo(r[i]*cl*k+ox,-r[i+1]*k+oy);g.closePath()});
-g.fillStyle=S.sel==u?'rgba(53,216,182,.55)':`rgba(53,216,182,${.1+.4*n/mx})`;g.fill('evenodd');g.strokeStyle='rgba(53,216,182,.85)';g.lineWidth=1;g.stroke();
+g.fillStyle=S.sel==u?'#2f8a72':`rgba(${31+20*n/mx|0},${84+60*n/mx|0},${71+40*n/mx|0},1)`;g.fill('evenodd');g.strokeStyle='rgba(120,226,196,.6)';g.lineWidth=1;g.stroke();
 const R=E.r.slice().sort((a,b)=>b.length-a.length)[0];let sx=0,sy=0;for(let i=0;i<R.length;i+=2){sx+=R[i];sy+=R[i+1]}const cx=sx/(R.length/2)*cl*k+ox,cy=-sy/(R.length/2)*k+oy;g.fillStyle=S.sel==u?'#04201a':'#d9f5ee';g.fillText(u,cx,cy+4)});
 c.onclick=e=>{const r=c.getBoundingClientRect(),lo=((e.clientX-r.left)-ox)/(cl*k),la=-((e.clientY-r.top)-oy)/k;for(const u of UF){const E=ST[u];if(E&&lo>=E.bb[0]&&lo<=E.bb[2]&&la>=E.bb[1]&&la<=E.bb[3]&&inP(lo,la,E.r)){pickUF(u);return}}}}
 const PG={
@@ -463,5 +544,15 @@ function freshS(){return AUTH&&AUTH.id=='demo'?{p:Object.assign({},DEFP),posts:D
 function wipeAll(){if(!confirm('Apagar TODOS os dados desta conta (perfil, publicações, cabos, cadastros)? Esta ação não pode ser desfeita.'))return;S=freshS();normS();save();$('dd').close();render();toast('Dados apagados')}
 function chipUser(){const t=$('tu');if(!t)return;t.textContent='';if(!AUTH)return;const n=document.createElement('span');n.className='tun';n.textContent=AUTH.nome;const d=document.createElement('button');d.className='btn n s';d.textContent='Dados';d.onclick=()=>$('dd').showModal();const b=document.createElement('button');b.className='btn n s';b.textContent='Sair';b.onclick=logout;t.append(n,d,b)}
 document.body.insertAdjacentHTML('beforeend',"<dialog id='dd'><h3 style='margin:0 0 6px'>Dados desta conta</h3><p class='mu sm' style='margin:0 0 12px'>Tudo fica salvo só neste aparelho. Faça backup com frequência.</p><div style='display:grid;gap:8px'><button class='btn' onclick='bkExport()'>Baixar backup (.json)</button><button class='btn n' onclick='csvExport()'>Baixar eleitores (.csv)</button><button class='btn n' onclick='$(\"fi\").click()'>Importar backup</button><button class='btn d' onclick='wipeAll()'>Apagar todos os dados da conta</button><button class='btn n' onclick='$(\"dd\").close()'>Fechar</button></div><input type='file' id='fi' accept='.json,application/json' hidden onchange='bkImport(this.files[0])'></dialog>");
+/* Ajuste da capa: arrastar para cima/baixo e salvar a posição */
+function capaPos(p){const y=+p.capaY;return isFinite(y)&&y>=0&&y<=100?Math.round(y*10)/10:50}
+(function(){let d=null;
+const mv=e=>{if(!d)return;const dy=e.clientY-d.y;if(Math.abs(dy)>2)d.moved=true;let y=d.y0-(d.ov>0?dy/d.ov*100:0);y=Math.max(0,Math.min(100,y));d.cur=y;d.el.style.backgroundPosition='center '+y+'%';e.preventDefault()};
+const end=()=>{if(!d)return;const x=d;d=null;x.el.classList.remove('drg');removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(x.moved&&S&&S.p){S.p.capaY=Math.round(x.cur*10)/10;save();toast('Posição da capa salva')}};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.cover[data-adj]');if(!el||e.target.closest('button')||e.button>0||!S||!S.p||!S.p.capa)return;
+const r=el.getBoundingClientRect(),img=new Image();img.src=S.p.capa;const w=img.naturalWidth||1,h=img.naturalHeight||1,sc=Math.max(r.width/w,r.height/h);
+d={el,y:e.clientY,y0:capaPos(S.p),cur:capaPos(S.p),ov:h*sc-r.height,moved:false};el.classList.add('drg');
+addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);e.preventDefault()});
+})();
 bootAuth();
 </script></body></html>
