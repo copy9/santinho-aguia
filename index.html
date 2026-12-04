@@ -2,6 +2,13 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Santinho Eletrônico</title><meta name="description" content="Plataforma de comunicação e mobilização política com perfil, cabos eleitorais, painel eleitoral e mapa de locais de votação."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%B3%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santinho">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -493,7 +500,7 @@ const fmtDT=t=>new Date(t).toLocaleString('pt-BR'),fmtD=t=>new Date(t).toLocaleD
 const bars=(it)=>{const m=Math.max(1,...it.map(i=>i[1]));return it.map(i=>"<div class='dr'><span>"+esc(i[0])+"</span><b>"+nv(i[1])+(i[2]?" · "+i[2]:"")+"</b></div><div class='bar' style='width:"+(i[1]/m*100)+"%'></div>").join('')};
 const vbars=(v,l)=>{const m=Math.max(1,...v);return "<div class='vb'>"+v.map((x,i)=>"<div title='"+esc(l[i])+": "+x+"'><i style='height:"+(x/m*100)+"%'></i><span>"+esc(l[i])+"</span></div>").join('')+"</div>"};
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length==10||d.length==11)d='55'+d;return /^55\d{10,11}$/.test(d)?d:''};
-async function saveFile(n,m,t){let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+async function saveFile(n,m,t){if(typeof nativeSave==='function'&&await nativeSave(n,m,t))return;let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
 if(d){try{await d.save({filename:n,data:t})}catch(e){if(!e||e.code!=='declined')toast('Não foi possível baixar o arquivo')}return}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Não foi possível baixar o arquivo')}}
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Não foi possível copiar'))}catch(e){toast('Não foi possível copiar')}}
@@ -571,4 +578,36 @@ d={el,y:e.clientY,y0:capaPos(S.p),cur:capaPos(S.p),ov:h*sc-r.height,moved:false}
 addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);e.preventDefault()});
 })();
 bootAuth();
+</script>
+<script>
+// ---- App instalável (PWA) e app Android (Capacitor)
+// No navegador: registra o service worker, que busca sempre a versão nova do site.
+// Dentro do app Android: arquivos (backup e CSV) abrem o menu de salvar/compartilhar,
+// links externos (WhatsApp, cortes) abrem no app certo e o botão Voltar fecha janelas.
+(function(){
+var inApp=/SantinhoApp/.test(navigator.userAgent);
+if(!inApp&&'serviceWorker' in navigator&&location.protocol==='https:'){
+ addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(r){r.update()}).catch(function(){})})}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+var N=function(){var c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins?c.Plugins:null};
+window.nativeSave=async function(n,m,t){var P=N();if(!P||!P.Filesystem||!P.Share)return false;
+ try{var r=await P.Filesystem.writeFile({path:n,data:String(t),directory:'CACHE',encoding:'utf8'});
+  await P.Share.share({title:n,files:[r.uri],dialogTitle:'Salvar ou enviar '+n})}
+ catch(e){if(!/cancel/i.test(String(e&&e.message||e))&&typeof toast==='function')toast('Não foi possível salvar o arquivo')}
+ return true};
+function ext(u){try{var x=new URL(u,location.href);return /^https?:$/.test(x.protocol)&&x.host!==location.host}catch(e){return false}}
+function openExt(u){var P=N();if(P&&P.AppLauncher){P.AppLauncher.openUrl({url:u}).catch(function(){location.href=u});return true}return false}
+var wo=window.open;
+window.open=function(u){if(N()&&u&&ext(u)&&openExt(String(u)))return null;return wo.apply(window,arguments)};
+document.addEventListener('click',function(e){if(!N())return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+ if(a&&ext(a.href)&&openExt(a.href))e.preventDefault()},true);
+function back(){try{var d=[].slice.call(document.querySelectorAll('dialog[open]')).pop();if(d){d.close();return}
+ var c=document.getElementById('cbp');if(c&&c.classList.contains('on')){cbToggle();return}
+ if(typeof mob!=='undefined'&&mob){tg();return}
+ var au=document.getElementById('auth');if(!(au&&au.classList.contains('on'))&&typeof pg!=='undefined'&&pg!=='home'){go('home');return}}catch(e){}
+ var P=N();if(P&&P.App)P.App.exitApp()}
+function initApp(){var P=N();if(!P)return;document.documentElement.classList.add('app');
+ if(P.App)P.App.addListener('backButton',back)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initApp);else initApp();
+})();
 </script></body></html>

@@ -1,0 +1,28 @@
+{
+  "appId": "br.com.santinhoeletronico.app",
+  "appName": "Santinho",
+  "webDir": "www",
+  "appendUserAgent": "SantinhoApp",
+  "backgroundColor": "#0b1214",
+  "server": {
+    "url": "https://copy9.github.io/santinho-aguia/",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0b1214",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b1214",
+      "overlaysWebView": false
+    }
+  }
+}

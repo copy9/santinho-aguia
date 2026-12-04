@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Santinho</string>
+    <string name="title_activity_main">Santinho</string>
+    <string name="package_name">br.com.santinhoeletronico.app</string>
+    <string name="custom_url_scheme">br.com.santinhoeletronico.app</string>
+</resources>

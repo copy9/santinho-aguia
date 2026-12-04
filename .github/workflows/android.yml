@@ -1,0 +1,78 @@
+name: App Android
+
+# Gera o APK do app Android. O app carrega a plataforma publicada no GitHub Pages,
+# então mudanças no index.html NÃO precisam de um APK novo: só mudanças na pasta app/.
+on:
+  push:
+    branches: [master]
+    paths: ['app/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Preparar chave de assinatura (se configurada)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/santinho.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/santinho.jks" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "Sem segredo de assinatura: gerando APK de teste (debug)."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Gerar APK
+        working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "$VARIANT" = release ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" "$GITHUB_WORKSPACE/Santinho.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Santinho-apk
+          path: Santinho.apk
+
+      - name: Publicar na página de downloads (só na master)
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app-android >/dev/null 2>&1 || gh release create app-android --title "App Android do Santinho" --notes "Baixe o Santinho.apk abaixo e instale no celular Android. O app carrega sempre a versão mais nova da plataforma."
+          gh release upload app-android Santinho.apk --clobber
