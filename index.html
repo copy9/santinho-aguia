@@ -580,20 +580,24 @@ addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',
 bootAuth();
 </script>
 <script>
-// ---- App instalável (PWA) e app Android (Capacitor)
+// ---- App instalável (PWA) e app para Android e iPhone (Capacitor)
 // No navegador: registra o service worker, que busca sempre a versão nova do site.
-// Dentro do app Android: arquivos (backup e CSV) abrem o menu de salvar/compartilhar,
-// links externos (WhatsApp, cortes) abrem no app certo e o botão Voltar fecha janelas.
+// Dentro do app (a plataforma vai embutida e funciona sem internet):
+//  - arquivos (backup e CSV) abrem o menu nativo de salvar/compartilhar;
+//  - links externos (WhatsApp, cortes) abrem no app certo; o botão Voltar fecha janelas;
+//  - bloqueio com Face ID / digital, lembretes com notificação, compartilhar publicação e vibração leve.
+// Em qualquer lugar: "Excluir minha conta" no menu Dados (exigido pelas lojas).
 (function(){
 var inApp=/SantinhoApp/.test(navigator.userAgent);
 if(!inApp&&'serviceWorker' in navigator&&location.protocol==='https:'){
  addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(r){r.update()}).catch(function(){})})}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
 var N=function(){var c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins?c.Plugins:null};
+var cancelou=function(e){return /cancel/i.test(String(e&&e.message||e))};
 window.nativeSave=async function(n,m,t){var P=N();if(!P||!P.Filesystem||!P.Share)return false;
  try{var r=await P.Filesystem.writeFile({path:n,data:String(t),directory:'CACHE',encoding:'utf8'});
   await P.Share.share({title:n,files:[r.uri],dialogTitle:'Salvar ou enviar '+n})}
- catch(e){if(!/cancel/i.test(String(e&&e.message||e))&&typeof toast==='function')toast('Não foi possível salvar o arquivo')}
+ catch(e){if(!cancelou(e)&&typeof toast==='function')toast('Não foi possível salvar o arquivo')}
  return true};
 function ext(u){try{var x=new URL(u,location.href);return /^https?:$/.test(x.protocol)&&x.host!==location.host}catch(e){return false}}
 function openExt(u){var P=N();if(P&&P.AppLauncher){P.AppLauncher.openUrl({url:u}).catch(function(){location.href=u});return true}return false}
@@ -601,13 +605,104 @@ var wo=window.open;
 window.open=function(u){if(N()&&u&&ext(u)&&openExt(String(u)))return null;return wo.apply(window,arguments)};
 document.addEventListener('click',function(e){if(!N())return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');
  if(a&&ext(a.href)&&openExt(a.href))e.preventDefault()},true);
+var H=function(e){var x=document.createElement('div');x.textContent=e==null?'':String(e);return x.innerHTML};
+
+// Vibração leve a cada aviso na tela
+var _toast=toast;
+toast=function(m){_toast(m);var P=N();if(P&&P.Haptics)P.Haptics.impact({style:'LIGHT'}).catch(function(){})};
+
+// Compartilhar publicação (menu nativo no app; no navegador, menu do sistema ou copiar)
+window.shPost=async function(i){var x=S&&S.posts.find(function(p){return p.id===i});if(!x)return;
+ var txt=(x.txt||'')+'\n\n— '+(S.p.nome||'Santinho Eletrônico'),P=N();
+ try{if(P&&P.Share){var o={text:txt,dialogTitle:'Compartilhar publicação'};
+   if(x.img&&P.Filesystem){var b64=x.img.split(',')[1],ex=/png/.test(x.img.slice(0,30))?'png':'jpg';
+    var r=await P.Filesystem.writeFile({path:'publicacao-'+x.id+'.'+ex,data:b64,directory:'CACHE'});o.files=[r.uri]}
+   await P.Share.share(o);return}
+  if(navigator.share){await navigator.share({text:txt});return}
+  copyTxt(txt,'Texto copiado para compartilhar')}catch(e){if(!cancelou(e)&&!/abort/i.test(String(e&&e.name)))toast('Não foi possível compartilhar')}};
+var _pc=postCard;
+postCard=function(x){var h=_pc(x),k='>Excluir</button>',j=h.lastIndexOf(k);if(j<0)return h;j+=k.length;
+ return h.slice(0,j)+"<button class='btn n s' onclick='shPost(\""+x.id+"\")'>Compartilhar</button>"+h.slice(j)};
+
+// Excluir conta (apaga a conta e todos os dados dela deste aparelho)
+window.delConta=async function(){if(!AUTH)return;
+ if(AUTH.id=='demo')return toast('A demonstração não tem conta. Use "Apagar todos os dados".');
+ if(!confirm('Excluir sua conta e TODOS os dados dela deste aparelho? Faça um backup antes, se quiser guardar algo. Esta ação não pode ser desfeita.'))return;
+ await lembLimpa();
+ try{var a=uget().filter(function(u){return u.id!==AUTH.id});LSs('se_users',JSON.stringify(a))}catch(e){}
+ LSd(K);LSd('se_lemb_'+AUTH.id);$('dd').close();logout();toast('Conta excluída')};
+
+// Lembretes com notificação no celular
+var LK=function(){return 'se_lemb_'+(AUTH?AUTH.id:'x')};
+var lget=function(){try{return JSON.parse(LSg(LK()))||[]}catch(e){return[]}};
+var lset=function(a){LSs(LK(),JSON.stringify(a))};
+async function lembLimpa(){var P=N(),a=lget();if(P&&P.LocalNotifications&&a.length)try{await P.LocalNotifications.cancel({notifications:a.map(function(l){return{id:l.id}})})}catch(e){}lset([])}
+function lembLista(){var a=lget(),now=Date.now();a=a.filter(function(l){return l.rep||l.at>now});lset(a);
+ return a.length?a.map(function(l){var d=new Date(l.at);return "<div class='dr' style='align-items:center;gap:8px'><span>"+H(l.txt)+"<br><small class='mu'>"+(l.rep?'Todo dia às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleString('pt-BR'))+"</small></span><button class='btn n s' onclick='lembDel("+l.id+")'>Apagar</button></div>"}).join('')
+  :"<p class='mu sm'>Nenhum lembrete agendado.</p>"}
+window.lembAbre=function(){var d=$('dl');if(!d)return;var t=new Date(Date.now()+36e5);t.setMinutes(0,0,0);
+ var loc=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ d.innerHTML="<h3 style='margin:0 0 6px'>Lembretes</h3><p class='mu sm' style='margin:0 0 12px'>O celular avisa na hora marcada, mesmo com o app fechado.</p>"+
+  "<input id='lt' maxlength='120' placeholder='Ex.: Enviar mensagens para os eleitores' style='width:100%;margin-bottom:8px'>"+
+  "<input id='lw' type='datetime-local' value='"+loc+"' style='width:100%;margin-bottom:8px'>"+
+  "<label class='chk'><input type='checkbox' id='lr'> Repetir todo dia neste horário</label>"+
+  "<div style='display:grid;gap:8px'><button class='btn' onclick='lembAdd()'>Agendar lembrete</button></div>"+
+  "<div style='margin:14px 0 10px'>"+lembLista()+"</div><button class='btn n' style='width:100%' onclick='$(\"dl\").close()'>Fechar</button>";
+ if(!d.open)d.showModal()};
+window.lembAdd=async function(){var P=N();if(!P||!P.LocalNotifications)return toast('Lembretes funcionam no app do celular');
+ var txt=($('lt').value||'').trim()||'Hora de mobilizar sua rede',at=new Date($('lw').value).getTime(),rep=$('lr').checked;
+ if(!isFinite(at))return toast('Escolha data e hora');if(!rep&&at<=Date.now())return toast('Escolha um horário no futuro');
+ try{var p=await P.LocalNotifications.checkPermissions();if(p.display!=='granted')p=await P.LocalNotifications.requestPermissions();
+  if(p.display!=='granted')return toast('Permita as notificações do Santinho nos ajustes do celular');
+  var id=Math.floor(Math.random()*2e9)+1,d=new Date(at),n={id:id,title:'Santinho',body:txt,extra:{pg:'msg'},isExactNotification:false};
+  n.schedule=rep?{on:{hour:d.getHours(),minute:d.getMinutes()},allowWhileIdle:true}:{at:d,allowWhileIdle:true};
+  await P.LocalNotifications.schedule({notifications:[n]});
+  var a=lget();a.push({id:id,txt:txt,at:at,rep:rep});lset(a);lembAbre();toast('Lembrete agendado')}
+ catch(e){toast('Não foi possível agendar o lembrete')}};
+window.lembDel=async function(id){var P=N();if(P&&P.LocalNotifications)try{await P.LocalNotifications.cancel({notifications:[{id:id}]})}catch(e){}
+ lset(lget().filter(function(l){return l.id!==id}));lembAbre()};
+
+// Bloqueio com Face ID / digital (vale para este aparelho)
+var BIO=function(){return LSg('se_bio')==='1'},bioP=function(){var P=N();return P&&P.NativeBiometric};
+var locked=false,saiu=0;
+function trava(){if(locked||!BIO()||!bioP())return;locked=true;
+ [].slice.call(document.querySelectorAll('dialog[open]')).forEach(function(d){d.close()});
+ var o=$('blk');if(!o){o=document.createElement('div');o.id='blk';document.body.appendChild(o)}
+ o.style.cssText='position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px';
+ o.innerHTML="<div><div style='font-size:46px;margin-bottom:8px'>🔒</div><h2 style='margin:0 0 6px'>Santinho bloqueado</h2><p class='mu' style='margin:0 0 18px'>Confirme que é você para ver os dados.</p><button class='btn' onclick='destrava()'>Desbloquear</button><div style='margin-top:12px'><button class='btn n s' onclick='destravaSenha()'>Entrar com a senha</button></div></div>";
+ destrava()}
+window.destrava=async function(){var B=bioP();if(!B)return libera();
+ try{var a=await B.isAvailable({useFallback:true});if(!a||!a.isAvailable)return destravaSenha();
+  await B.verifyIdentity({reason:'Desbloquear o Santinho',title:'Desbloquear o Santinho',subtitle:'Proteção dos cadastros',useFallback:true});libera()}catch(e){}};
+function libera(){locked=false;var o=$('blk');if(o)o.remove()}
+window.destravaSenha=function(){libera();if(AUTH)logout()};
+window.bioTg=async function(){var B=bioP();if(!B)return;
+ if(BIO()){LSd('se_bio');bioBtn();return toast('Bloqueio desligado')}
+ try{var a=await B.isAvailable({useFallback:true});if(!a||!a.isAvailable)return toast('Cadastre Face ID, digital ou senha no celular primeiro');
+  await B.verifyIdentity({reason:'Ativar o bloqueio do Santinho',title:'Ativar bloqueio',useFallback:true});LSs('se_bio','1');bioBtn();toast('Bloqueio ligado')}
+ catch(e){toast('Bloqueio não ativado')}};
+function bioBtn(){var b=$('bioB');if(b)b.textContent=BIO()?'Desligar bloqueio com Face ID / digital':'Bloquear o app com Face ID / digital'}
+
+// Botões extras no menu Dados e no topo
+function extras(){var d=$('dd');if(!d||$('delC'))return;var g=d.querySelector('div');if(!g)return;
+ var x=document.createElement('button');x.id='delC';x.className='btn d';x.textContent='Excluir minha conta';x.onclick=delConta;
+ var f=g.lastElementChild;g.insertBefore(x,f);
+ if(N()){var b=document.createElement('button');b.id='bioB';b.className='btn n';b.onclick=bioTg;g.insertBefore(b,g.firstChild);bioBtn()}}
+var _cu=chipUser;
+chipUser=function(){_cu();var t=$('tu');if(!t||!AUTH||!N())return;var b=document.createElement('button');b.className='btn n s';b.textContent='Lembretes';b.onclick=lembAbre;t.insertBefore(b,t.lastChild)};
+
 function back(){try{var d=[].slice.call(document.querySelectorAll('dialog[open]')).pop();if(d){d.close();return}
  var c=document.getElementById('cbp');if(c&&c.classList.contains('on')){cbToggle();return}
  if(typeof mob!=='undefined'&&mob){tg();return}
  var au=document.getElementById('auth');if(!(au&&au.classList.contains('on'))&&typeof pg!=='undefined'&&pg!=='home'){go('home');return}}catch(e){}
  var P=N();if(P&&P.App)P.App.exitApp()}
-function initApp(){var P=N();if(!P)return;document.documentElement.classList.add('app');
- if(P.App)P.App.addListener('backButton',back)}
+function initApp(){extras();var P=N();if(!P)return;document.documentElement.classList.add('app');
+ document.body.insertAdjacentHTML('beforeend',"<dialog id='dl'></dialog>");chipUser();
+ if(P.App){P.App.addListener('backButton',back);
+  P.App.addListener('appStateChange',function(s){if(!s.isActive){saiu=Date.now();return}if(saiu&&Date.now()-saiu>60000)trava()})}
+ if(P.LocalNotifications)P.LocalNotifications.addListener('localNotificationActionPerformed',function(a){
+  var k=a&&a.notification&&a.notification.extra&&a.notification.extra.pg;if(k&&AUTH&&typeof go==='function')go(k)});
+ trava()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initApp);else initApp();
 })();
 </script></body></html>

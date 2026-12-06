@@ -1,13 +1,15 @@
 name: App Android
 
-# Gera o APK do app Android. O app carrega a plataforma publicada no GitHub Pages,
-# então mudanças no index.html NÃO precisam de um APK novo: só mudanças na pasta app/.
+# Gera o app Android com a plataforma embutida (funciona sem internet):
+#  - Santinho.aab: arquivo que vai para a Google Play (só sai assinado, com a chave de envio).
+#  - Santinho.apk: para instalar direto no celular e testar.
+# Nada é enviado para a Play Store: a publicação é feita por você no Play Console.
 on:
   push:
     branches: [master]
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'index.html', 'icons/**', 'privacidade.html', '.github/workflows/android.yml']
   pull_request:
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'index.html', 'icons/**', 'privacidade.html', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -36,8 +38,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Sincronizar Capacitor
-        run: npx cap sync android
+      - name: Embutir a plataforma e sincronizar o Capacitor
+        run: npm run android
 
       - name: Preparar chave de assinatura (se configurada)
         env:
@@ -48,11 +50,11 @@ jobs:
             echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/santinho.jks" >> "$GITHUB_ENV"
             echo "VARIANT=release" >> "$GITHUB_ENV"
           else
-            echo "Sem segredo de assinatura: gerando APK de teste (debug)."
+            echo "::warning::Sem a chave de assinatura: sai só o APK de teste. O .aab da Play Store precisa dos segredos ANDROID_* (ver app/PUBLICAR.md)."
             echo "VARIANT=debug" >> "$GITHUB_ENV"
           fi
 
-      - name: Gerar APK
+      - name: Gerar APK e AAB
         working-directory: app/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -60,19 +62,25 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          if [ "$VARIANT" = release ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
-          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" "$GITHUB_WORKSPACE/Santinho.apk"
+          mkdir -p "$GITHUB_WORKSPACE/saida"
+          if [ "$VARIANT" = release ]; then
+            ./gradlew --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/saida/Santinho.aab"
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" "$GITHUB_WORKSPACE/saida/Santinho.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Santinho-apk
-          path: Santinho.apk
+          name: Santinho-android
+          path: saida/
 
-      - name: Publicar na página de downloads (só na master)
+      - name: Publicar na página de downloads do GitHub (só na master)
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view app-android >/dev/null 2>&1 || gh release create app-android --title "App Android do Santinho" --notes "Baixe o Santinho.apk abaixo e instale no celular Android. O app carrega sempre a versão mais nova da plataforma."
-          gh release upload app-android Santinho.apk --clobber
+          gh release view app-android >/dev/null 2>&1 || gh release create app-android --title "App Android do Santinho" --notes "Santinho.apk: instale direto no celular Android. Santinho.aab: arquivo para enviar à Google Play (aparece quando a chave de assinatura está configurada)."
+          gh release upload app-android saida/* --clobber
