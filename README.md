@@ -54,9 +54,12 @@ Os cadastros de eleitores, publicações e demais dados digitados ficam **soment
 
 ## App no celular
 
-- **Android**: app próprio (pasta `app/`), gerado automaticamente pelo GitHub Actions e publicado em Releases como `Santinho.apk`.
-- **iPhone**: no Safari, **Compartilhar > Adicionar à Tela de Início** (app instalável, com ícone e tela cheia).
-- Os dois abrem sempre a versão publicada, então toda atualização do site chega no app sem reinstalar. Detalhes em [`app/README.md`](app/README.md).
+- **App de verdade para Android e iPhone** (pasta `app/`): a plataforma vai embutida, funciona sem
+  internet e tem bloqueio com Face ID/digital, lembretes com notificação e compartilhamento nativo.
+  O GitHub Actions gera o `Santinho.apk`, o `Santinho.aab` (Google Play) e o `Santinho.ipa` (App Store).
+  Detalhes em [`app/README.md`](app/README.md) e o passo a passo das lojas em [`app/PUBLICAR.md`](app/PUBLICAR.md).
+- **Atalho no iPhone pelo site**: no Safari, **Compartilhar > Adicionar à Tela de Início**.
+- Política de privacidade (para as lojas): `privacidade.html`.
 
 ## Como rodar
 
