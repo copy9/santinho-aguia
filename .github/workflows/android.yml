@@ -84,3 +84,12 @@ jobs:
         run: |
           gh release view app-android >/dev/null 2>&1 || gh release create app-android --title "App Android do Santinho" --notes "Santinho.apk: instale direto no celular Android. Santinho.aab: arquivo para enviar à Google Play (aparece quando a chave de assinatura está configurada)."
           gh release upload app-android saida/* --clobber
+
+      - name: Publicar versão de teste (pull requests deste repositório)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app-android-teste >/dev/null 2>&1 || gh release create app-android-teste --prerelease --target "$GITHUB_HEAD_REF" --title "App Android do Santinho (versão de teste)" --notes "Versão de teste gerada a partir de um pull request. Baixe o Santinho.apk e instale no celular Android."
+          gh release upload app-android-teste saida/* --clobber
